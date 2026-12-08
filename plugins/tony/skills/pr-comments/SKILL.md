@@ -94,7 +94,7 @@ in one pass.`
 9. **Do not resolve threads.** Leave that to the reviewer.
 
 10. **Re-request review in Studio repos.** After the replies are
-    posted, if the repo is `studio`, `studio2`, `studio-proto` or `studio3` and a
+    posted, if the repo is `studio`, `studio2`, `studio3` or `studio4` and a
     review has state `CHANGES_REQUESTED` (blocking), remove and then
     re-add the `claude-review` and `code-review` labels so the
     review bots run again:
