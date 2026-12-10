@@ -42,9 +42,11 @@ different directories, so each has its own file.
   user sees the loop state. The Worker deletes it after it consumes `Done` (see **Ready**).
 - **Write order, always:** edit the doc, write the Changelog entry, set `Waiting on:`, stage (Worker
   only, see the skill), and write the `.turn` file last. The other side never sees a half-written doc.
-- **While it is your turn,** start the heartbeat in the background and leave it:
-  `nohup <dir>/heartbeat.sh <turn-file> <role> >/dev/null 2>&1 &`. It exits when the turn passes.
-  If your harness cannot keep a background process, `touch` the file at every tool call.
+- **While it is your turn,** the heartbeat must run. `wait-turn.sh` starts it for you when it prints
+  `YOUR_MOVE`. Start it yourself in the other cases (after `ANSWERED`, and for a new file you
+  create): `nohup <dir>/heartbeat.sh <turn-file> <role> >/dev/null 2>&1 &`. It exits when the turn
+  passes. If your harness cannot keep a background process, `touch` the file at every tool call and
+  before any long step.
 - Claude only, optional: after writing the file, `ListAgents` then `SendMessage` to ping the other
   session ("doc updated, your move"). Never depend on it. ChatGPT cannot receive it.
 
@@ -65,8 +67,17 @@ checks every 2 seconds.
 | `ITEM <n>` | Reviewer only. The Worker finished item n. Verify it (see the Reviewer skill). |
 | `DONE` | The doc is ready. See **Ready**. |
 | `ANSWERED` | No empty `ANSWER:` line is left in the doc. Resume the blocked items. |
-| `STALLED` | The other side's heartbeat is older than 3 minutes. See **Nudge**. |
-| `NOCHANGE` | Nothing yet and the other side is alive. Run it again. After 4 in a row (about 1 hour), stop and report. While waiting on a human, the limit is 16 in a row (about 4 hours). |
+| `STALLED` | The other side's heartbeat is older than 10 minutes (`WAIT_STALL`, seconds). See **Nudge**. |
+| `NOCHANGE` | Nothing yet and the other side is alive. Run it again, however many times it takes. Stop only by the **Quiet limit** below. |
+
+**Quiet limit (by the clock, never by a count of runs).** When you start waiting after a hand-off,
+run `date +%s` and keep that number as `quiet-start`. Each time the watcher returns, run `date +%s`
+again. **Reset `quiet-start` to now** whenever line 1 of the `.turn` file changes or the doc's
+modified time changes. A heartbeat alone does not reset it, because a heartbeat script can outlive
+a dead agent. While the other side is alive (no `STALLED`), keep waiting until the limit. Stop and
+report only when 2 hours have passed with no reset (8 hours while waiting on a human), and say
+"alive but no progress" if the heartbeat was still fresh. Counting `NOCHANGE` results is wrong,
+because a 60 second foreground run would hit any count in minutes.
 
 You sleep, you wake, you resume the skill yourself. Never end a turn by saying the wait is
 "someone else's loop". Stop only for a stop condition in your skill, and say so.
@@ -77,9 +88,21 @@ On `STALLED`:
 
 1. Write one `NUDGE` Changelog entry saying whose move it is and how long it has been quiet. Do not
    add more than one per stall.
-2. Claude only: also try the optional ping.
-3. Run the watcher once more. If it prints `STALLED` again, stop and tell the user which phase you
-   were in and what state each doc is in.
+2. `touch` the `.turn` file. This restarts the stall clock and is the other side's grace period. If
+   you skip it the watcher prints `STALLED` again at once and the nudge gets no time to work.
+3. Claude only: also try the optional ping.
+4. Remember the nudge as `nudged` until it clears. **It clears** when the watcher returns anything
+   other than `NOCHANGE` or `STALLED`, or when line 1 of the `.turn` file changes. `NOCHANGE`
+   results keep it set. Run the watcher again.
+5. If it prints `STALLED` while `nudged` is set, that is another 10 quiet minutes after the touch:
+   stop and tell the user which phase you were in and what state each doc is in.
+
+## When the signal and the doc disagree
+
+The doc header is the record and the `.turn` file is only the wake-up. On `STALLED` or on the first
+`NOCHANGE` after a hand-off, read the doc header before nudging. If it says `Waiting on:` your role
+and the doc is complete (not `Plan creation in progress`), treat it as `YOUR_MOVE`: write your role
+to the `.turn` file and continue. Do not wait for a signal the other side forgot to write.
 
 ## Changelog format
 

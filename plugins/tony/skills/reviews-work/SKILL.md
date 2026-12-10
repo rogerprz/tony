@@ -21,7 +21,7 @@ review discipline and the ready marker. This skill only adds the Reviewer's part
 1. **The doc needs nothing further,** on the first read or after verifying the worker's changes.
    Write the ready marker in the order given in `loop.md` (**Ready**), ending with `Done` in the
    `.turn` file. If the doc is a spec, continue to **Next phase** before ending your turn.
-2. **The worker went quiet:** `STALLED` twice in a row after one nudge, or 4 `NOCHANGE` in a row.
+2. **The worker went quiet:** `STALLED` again after one nudge and its grace period, or the **Quiet limit** in `loop.md` passes (2 hours by the clock, 8 hours while waiting on a human).
    Stop and tell the user.
 
 A plan's `READY` is the end of this skill's work. There is no phase after it.
@@ -83,8 +83,10 @@ Applies only when the reviewed doc is a spec. The plan is written by the worker,
    the background. Other agents run it in the foreground with max 60 to 90 seconds and repeat on
    `NOCHANGE`.
 2. **Wait for the plan.** Run the watcher for role `Reviewer` on the printed path. `YOUR_MOVE` means
-   the plan is ready for review.
-3. If no plan appears within 30 minutes in total (counted by elapsed time, whatever the per-run
+   the plan is ready for review. If the plan's header already says `Status: Draft for review` and
+   `Waiting on: Reviewer` while the turn file still says `Worker`, the worker forgot the signal:
+   follow **When the signal and the doc disagree** in `loop.md`.
+3. If no plan appears within 2 hours in total (counted by elapsed time, whatever the per-run
    max), stop and tell the user no plan appeared. Include the `PLAN:` path if one was logged and the
    plan is still in progress.
 4. **Review the plan as a new target doc** from **Process** step 1, with fresh state and its own

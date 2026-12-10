@@ -27,7 +27,7 @@ A spec being ready is a phase change, not a stop. The skill ends only when:
 1. **The plan is ready and execute-plan mode is off.** Report the plan path and stop. Write no code.
 2. **Execute-plan mode is on and the plan is executed and its PR is open,** or the run is blocked
    (see the reference). Report the result.
-3. **The reviewer went quiet:** `STALLED` twice in a row after one nudge, or 4 `NOCHANGE` in a row.
+3. **The reviewer went quiet:** `STALLED` again after one nudge and its grace period, or the **Quiet limit** in `loop.md` passes (2 hours by the clock, 8 hours while waiting on a human).
    Say which phase you are in and the state of each doc.
 
 **Execute-plan mode is on only when the user's request says "execute plan"** (for example
@@ -60,7 +60,8 @@ turn it on. When in doubt, it is off.
      all hold, stop (mode off) or read `references/execute-plan.md` (mode on). Then delete the
      `.turn` file.
    - `STALLED` or `NOCHANGE`: follow `loop.md`.
-3. **Apply the requests.** Start the heartbeat. Read only the Reviewer entries newer than the last
+3. **Apply the requests.** The watcher started the heartbeat on `YOUR_MOVE`. Start it yourself only
+   after `ANSWERED`. Read only the Reviewer entries newer than the last
    one you saw. Open one `Worker` entry with a numbered list mirroring the requested items. Apply
    each item to the doc itself (content, structure, whatever was asked), mark `DONE(n)` in your
    entry, and for 2 or more items write `Both:<n>` to the `.turn` file after each. An item you
@@ -100,10 +101,11 @@ turn it on. When in doubt, it is off.
    Changelog:** a `Worker` entry with `PLAN: /abs/path/to/plan.md TURN: /abs/path/to/plan.turn -
    plan creation in progress.` The reviewer finds the plan from the `TURN:` path.
 5. **Write the plan into that file.** Use `superpowers:writing-plans` if available and save to the
-   path from step 2. Otherwise write it directly: clear phases, concrete file targets, a
+   path from step 2. That skill ends by asking which execution approach to use. Ignore that prompt
+   and do not stop or ask: go straight to step 6 in the same turn. Otherwise write it directly: clear phases, concrete file targets, a
    verification strategy, nothing left open for the implementer. Carry unanswered open questions
    from the spec forward, and mark dependent tasks `BLOCKED(Qn)`.
-6. **Hand the plan over.** Set `Status: Draft for review`, add an empty `## Changelog`, set
+6. **Hand the plan over. This step is required, the loop breaks without it.** Set `Status: Draft for review`, add an empty `## Changelog`, set
    `Waiting on: Reviewer`, stage the plan, write `Reviewer` to the plan's `.turn` file, then delete
    the spec's `.turn` file. Go to **Process** step 1 on the plan.
 
