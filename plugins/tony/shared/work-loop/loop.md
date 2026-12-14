@@ -97,6 +97,12 @@ On `STALLED`:
 5. If it prints `STALLED` while `nudged` is set, that is another 10 quiet minutes after the touch:
    stop and tell the user which phase you were in and what state each doc is in.
 
+## Renamed docs and handoffs
+
+When a doc or turn file is renamed during a live loop, the Worker records the new absolute doc and turn paths in the latest Changelog handoff and signals the new turn file last. Tell the other participant the new paths when a communication channel is available. Never use a symlink as a heartbeat substitute: its timestamp can differ from the target.
+
+On `NOCHANGE` or `STALLED`, check the latest handoff in the current doc or its successor before waiting again, and use the newest `PLAN:` / `TURN:` paths. If a watched file or doc has disappeared, locate the renamed successor in the same repository (including a moved spec); do not keep waiting on the missing path. A user-provided corrected path is authoritative. Resume the watcher on the new turn file without resetting progress or treating a rename as a stall.
+
 ## When the signal and the doc disagree
 
 The doc header is the record and the `.turn` file is only the wake-up. On `STALLED` or on the first
