@@ -172,5 +172,6 @@ A blocker stops only the items that depend on it.
   `Done` to the `.turn` file as the last action.
 - `READY` and `Status:` are the permanent record. `Done` is only the wake-up signal.
 - **Worker reads `Done`,** moves to the next phase, then deletes that `.turn` file. A leftover
-  `.turn` with `Done` means it has not been picked up yet.
+  `.turn` with `Done` means it has not been picked up yet. When the plan is ready to execute, the
+  Worker deletes every `.turn` file for the ticket (spec and plan). No loop files stay behind.
 - A spec's `READY` does not count for its plan. The plan needs its own.

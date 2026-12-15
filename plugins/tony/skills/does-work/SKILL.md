@@ -48,6 +48,10 @@ turn it on. When in doubt, it is off.
      entry listing what you filled in, and keep looping. Do the same check before every hand-back
      on a plan, so the reviewer never spends a round on it.
 
+  When all three hold, **clean up before you stop or execute:** delete the plan's `.turn` file and
+  any `.turn` file left for its spec (same `<MM-DD>-<ticket>` prefix, in the spec's directory).
+  Their heartbeats exit by themselves when the file is gone. Delete nothing else.
+
 ## Process
 
 1. **Wait first.** Run the watcher for role `Worker` on the doc's `.turn` file (a missing file is
